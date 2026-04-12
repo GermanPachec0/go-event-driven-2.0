@@ -17,6 +17,7 @@ type TicketStatusRequest struct {
 	Status        string         `json:"status"`
 	Price         entities.Money `json:"price"`
 	CustomerEmail string         `json:"customer_email"`
+	BookingId     string         `json:"booking_id"`
 }
 
 func (h Handler) PostTicketsStatus(c echo.Context) error {
@@ -50,6 +51,7 @@ func (h Handler) PostTicketsStatus(c echo.Context) error {
 				TicketID:      ticket.TicketID,
 				Price:         ticket.Price,
 				CustomerEmail: ticket.CustomerEmail,
+				BookingID:     ticket.BookingId,
 			})
 			if err != nil {
 				return err

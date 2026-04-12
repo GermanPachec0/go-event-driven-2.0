@@ -20,6 +20,7 @@ import (
 	"tickets/entities"
 	ticketsHttp "tickets/http"
 	"tickets/message"
+	"tickets/message/command"
 	"tickets/message/outbox"
 
 	"tickets/pkg"
@@ -55,9 +56,14 @@ func New(
 		panic(err)
 	}
 
+	commandBus, err := command.NewCommandBus(pubDecorator, logger)
+	if err != nil {
+		panic(err)
+	}
 	ticketRepo := database.NewTicketRepository(db)
 	showRepo := database.NewShowRepository(db)
 	bookRepo := database.NewBookingRepository(db)
+	opsBooking := database.NewOpsBookingRepository(db)
 	postgresSubscriber := outbox.NewPostgresSubscriber(db.DB, logger)
 
 	router := message.NewWatermillRouter(logger,
@@ -70,9 +76,16 @@ func New(
 		pub,
 		showRepo,
 		apiClients,
+		opsBooking,
 	)
 
-	echoRouter := ticketsHttp.NewHttpRouter(spreadsheetsService, receiptsService, eventBus, ticketRepo, showRepo, bookRepo)
+	echoRouter := ticketsHttp.NewHttpRouter(spreadsheetsService,
+		receiptsService,
+		eventBus,
+		ticketRepo,
+		showRepo,
+		bookRepo,
+		commandBus)
 
 	postgresSub, err := watermillSQL.NewSubscriber(
 		db,

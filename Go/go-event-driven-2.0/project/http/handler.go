@@ -30,4 +30,5 @@ type Handler struct {
 	eventBus        *cqrs.EventBus
 	showRepo        ShowRepository
 	bookinRepo      BookingRepository
+	commandBus      *cqrs.CommandBus
 }

@@ -16,6 +16,7 @@ func NewHttpRouter(
 	ticketRepo TicketRepository,
 	showRepo ShowRepository,
 	bookRepo BookingRepository,
+	commandBus *cqrs.CommandBus,
 ) *echo.Echo {
 	e := libHttp.NewEcho()
 
@@ -26,11 +27,13 @@ func NewHttpRouter(
 		ticketRepo:      ticketRepo,
 		showRepo:        showRepo,
 		bookinRepo:      bookRepo,
+		commandBus:      commandBus,
 	}
 
 	e.POST("/tickets-status", handler.PostTicketsStatus)
 	e.POST("/book-tickets", handler.PostBooking)
 	e.POST("/shows", handler.PostShows)
+	e.PUT("/ticket-refund/:ticket_id", handler.PutTicketRefund)
 
 	e.GET("/tickets", handler.GetTickets)
 
